@@ -619,7 +619,7 @@ class LogicSolverWindow(QMainWindow):
         except Exception as e:
             QMessageBox.critical(self, "解析错误", f"公式解析失败，请检查输入语法！\n错误详情：{str(e)}")
 
-    # ================= 保存功能 =================
+    # ================= 【修复】保存真值表为CSV =================
     def save_truth_table_csv(self):
         if not self.table_data:
             QMessageBox.warning(self, "提示", "暂无可保存的真值表数据！")
@@ -628,16 +628,17 @@ class LogicSolverWindow(QMainWindow):
         clean_formula = self.current_formula.replace('→', '->').replace('∧', '&').replace('∨', '|').replace('¬', '~').replace('↔', '<->')
         default_filename = f"真值表_{clean_formula}"
 
+        # 【修复】移除 defaultSuffix 参数
         file_path, _ = QFileDialog.getSaveFileName(
             self, "保存真值表",
             default_filename,
-            "CSV 电子表格 (*.csv)",
-            options=QFileDialog.DontConfirmOverwrite
+            "CSV 电子表格 (*.csv)"
         )
         
         if not file_path:
             return
 
+        # 强制补全.csv后缀（核心逻辑保留）
         file_name, file_ext = os.path.splitext(file_path)
         if file_ext.lower() != '.csv':
             file_path = file_name + '.csv'
@@ -661,15 +662,23 @@ class LogicSolverWindow(QMainWindow):
         except Exception as e:
             QMessageBox.critical(self, "保存失败", f"文件保存出错：{str(e)}")
 
+    # ================= 【修复】保存主析取步骤 =================
     def save_dnf_steps_txt(self):
         clean_formula = self.current_formula.replace('→', '->').replace('∧', '&').replace('∨', '|').replace('¬', '~').replace('↔', '<->')
+        default_filename = f"主析取范式推导步骤_{clean_formula}"
+
+        # 【修复】移除 defaultSuffix 参数
         file_path, _ = QFileDialog.getSaveFileName(
             self, "保存主析取范式推导步骤",
-            f"主析取范式推导步骤_{clean_formula}",
-            "文本文件 (*.txt)",
-            defaultSuffix="txt"
+            default_filename,
+            "文本文件 (*.txt)"
         )
         if file_path:
+            # 强制补全.txt后缀
+            file_name, file_ext = os.path.splitext(file_path)
+            if file_ext.lower() != '.txt':
+                file_path = file_name + '.txt'
+                
             try:
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(f"命题公式：{self.current_formula}\n")
@@ -680,15 +689,23 @@ class LogicSolverWindow(QMainWindow):
             except Exception as e:
                 QMessageBox.critical(self, "保存失败", f"文件保存出错：{str(e)}")
 
+    # ================= 【修复】保存主合取步骤 =================
     def save_cnf_steps_txt(self):
         clean_formula = self.current_formula.replace('→', '->').replace('∧', '&').replace('∨', '|').replace('¬', '~').replace('↔', '<->')
+        default_filename = f"主合取范式推导步骤_{clean_formula}"
+
+        # 【修复】移除 defaultSuffix 参数
         file_path, _ = QFileDialog.getSaveFileName(
             self, "保存主合取范式推导步骤",
-            f"主合取范式推导步骤_{clean_formula}",
-            "文本文件 (*.txt)",
-            defaultSuffix="txt"
+            default_filename,
+            "文本文件 (*.txt)"
         )
         if file_path:
+            # 强制补全.txt后缀
+            file_name, file_ext = os.path.splitext(file_path)
+            if file_ext.lower() != '.txt':
+                file_path = file_name + '.txt'
+                
             try:
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(f"命题公式：{self.current_formula}\n")
